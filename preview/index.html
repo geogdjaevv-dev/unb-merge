@@ -52,10 +52,15 @@ footer{min-height:15px}
 .sheet .selection-hint#selection-hint{margin:8px 0;min-height:0;font-size:12px}
 #settings{font-size:12px;color:#586454;margin-top:8px}summary{cursor:pointer;padding:9px}
 .sheet #prototype-note{margin:0;font-size:10px}
-#poster{display:block;width:min(100%,36svh);height:auto;margin:0 auto;border-radius:12px}
+.poster-wrap{position:relative;width:min(100%,max(210px,36svh));margin:auto}
+#poster{display:block;width:100%;height:auto;border-radius:12px}
+#item-links{position:absolute;inset:auto 5.5556% 0;height:19.2593%;display:flex}
+#item-links a{flex:1;position:relative;border-radius:12px;color:#31412e}
+#item-links a:after{content:'↗';position:absolute;right:4%;top:6%;display:grid;place-items:center;background:#fffcf6;border:1px solid #bec7b5;border-radius:50%;width:17px;height:17px;font:14px/1 Arial}
+#item-links a:is(:hover,:focus-visible,:active){background:#526a3b15;outline:2px solid #647853}
 .has-card .sheet-brand,.has-card .product-sources summary,.has-card .selection-hint{display:none}
 .has-card .product-sources:not([open]){display:none}
-.sheet[data-kind=reveal] #poster{animation:appear .38s ease-out}
+.sheet[data-kind=reveal] .poster-wrap{animation:appear .38s ease-out}
 @keyframes appear{from{opacity:0;transform:translateY(12px) scale(.97)}}
 .reward-actions{display:flex;gap:6px;margin:10px 0}.reward-actions button{flex:1;min-height:44px;border-radius:12px;border:1px solid #aeb8a4;background:transparent;color:#30462d;font-size:13px}
 #share-note:not(:empty){display:block;margin:6px;color:var(--muted)}
@@ -114,12 +119,12 @@ footer{min-height:15px}
     <div id="sets-grid" class="sets-grid" hidden></div>
     <p id="selection-hint" class="selection-hint" hidden></p>
     <section id="reward" hidden>
-      <canvas id="poster" role="img"></canvas>
+      <div class="poster-wrap"><canvas id="poster" role="img"></canvas><div id="item-links"></div></div>
       <div class="reward-actions"><button id="share">Поделиться</button><button id="shop" aria-controls="product-sources">Посмотреть вещи</button></div>
       <button class="reset-progress" id="download-card">Сохранить PNG</button><small id="share-note" role="status"></small>
     </section>
     <button id="dialog-primary" class="primary" disabled>Загрузка…</button><button id="dialog-secondary" class="secondary" hidden>Продолжить</button>
-    <details id="settings"><summary>Настройки</summary><small>Прототип 0.5.2</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
+    <details id="settings"><summary>Настройки</summary><small>Прототип 0.5.3</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
     <details class="product-sources" id="product-sources">
       <summary>Какие вещи в этом образе</summary><div id="product-source-list"></div>
     </details>
@@ -414,7 +419,8 @@ footer{min-height:15px}
 
     c.fillStyle = '#faf8f3';
     c.fillRect(0, 1090, 1080, 260);
-    const count = i === 0 ? 4 : 3;
+    const count = set.id === "practice" ? 4 : 3;
+    canvas.dataset.items = count;
     const spacing = 960 / count;
     for (let tier = 1; tier <= count; tier++) {
       const x = 60 + (tier - .5) * spacing;
@@ -590,11 +596,18 @@ footer{min-height:15px}
       if(force||heroKey!==key2){heroKey=key2;Art.canvas($('hero-art'),'hero',W.indexOf(id));}
     }
   }
+  function productLink(id){
+    const product=UNB_CATALOG.products.find(p=>p.id===id);
+    const link=document.createElement('a');
+    link.href=product.url;link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent=product.name;
+    return link;
+  }
   function populateSources(set){
     const list=$('product-source-list');list.replaceChildren();
     const intro=document.createElement('p');intro.textContent='Вещи этого образа:';list.append(intro);
     const products=document.createElement('ul');
-    for(const id of set.productIds){const product=UNB_CATALOG.products.find(p=>p.id===id),item=document.createElement('li'),link=document.createElement('a');link.textContent=product.name;link.href=product.url;link.target='_blank';link.rel='noopener noreferrer';item.append(link);products.append(item);}list.append(products);
+    for(const id of set.productIds){const item=document.createElement('li'),link=productLink(id);item.append(link);products.append(item);}list.append(products);
   }
   let cardSet,cardScore;
   $('share').onclick=$('download-card').onclick=async(event)=>{
@@ -628,10 +641,18 @@ footer{min-height:15px}
     $('reward').hidden=!showCard;
     $('share-note').textContent='';
     cardSet=showCard?chosen:null;
+    $('item-links').replaceChildren();
     if(showCard){
       cardScore=saved.best;
       $('download-card').hidden=!(navigator.share&&navigator.canShare);
       UNBCard.render($('poster'),chosen,cardScore);
+      for(const stage of chosen.stages.slice(0,Number($('poster').dataset.items))){
+        const link=productLink(stage.productIds[0]);
+        link.title=stage.name+' · открыть на сайте в новой вкладке';
+        link.setAttribute('aria-label',link.title);
+        link.textContent='';
+        $('item-links').append(link);
+      }
       $('poster').setAttribute('aria-label',chosen.name+' · мой рекорд '+cardScore);
       $('share').textContent=navigator.share&&navigator.canShare?'Поделиться':'Скачать PNG';
     }
