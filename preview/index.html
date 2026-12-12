@@ -107,7 +107,7 @@ footer{min-height:15px}
       <span class="step" data-tier="5"><canvas data-stage="5" data-width="40" data-height="40" aria-hidden="true"></canvas><small>5</small></span>
     </div>
   </div>
-  <section class="arena" aria-label="Игровое поле"><canvas id="board" width="720" height="960" tabindex="0" role="application" aria-label="Игровое поле. Веди пальцем или мышью и отпускай, чтобы сбросить вещь. С клавиатуры: стрелки влево и вправо, пробел — сбросить."></canvas><div id="gesture-help" class="gesture-help" aria-hidden="true" hidden><span id="gesture-title">Веди пальцем по полю</span><small>Отпусти — вещь упадёт</small></div><div id="toast" class="toast" role="status" aria-live="polite"></div></section>
+  <section class="arena" aria-label="Игровое поле"><canvas id="board" width="720" height="960" tabindex="0" role="application" aria-label="Игровое поле. Коснись поля в нужном месте или веди и отпусти. С клавиатуры: стрелки влево и вправо, пробел — сбросить."></canvas><div id="gesture-help" class="gesture-help" aria-hidden="true" hidden><span id="gesture-title">Коснись поля в нужном месте</span><small>Для точного хода веди и отпусти</small></div><div id="toast" class="toast" role="status" aria-live="polite"></div></section>
   <button id="goal" class="goal" aria-label="Посмотреть образы и вещи"><canvas id="goal-art" data-width="30" data-height="30" aria-hidden="true"></canvas><span id="goal-text">5 + 5 = образ</span><span class="goal-mark">+160</span><strong>Гардероб ›</strong></button>
   <footer><span id="status" role="status" aria-live="polite">Две одинаковые вещи дают следующую</span><span id="storage-note" hidden>Сохранение недоступно · прогресс останется только до закрытия страницы</span></footer>
 </main>
@@ -124,7 +124,7 @@ footer{min-height:15px}
       <button class="reset-progress" id="download-card">Сохранить PNG</button><small id="share-note" role="status"></small>
     </section>
     <button id="dialog-primary" class="primary" disabled>Загрузка…</button><button id="dialog-secondary" class="secondary" hidden>Продолжить</button>
-    <details id="settings"><summary>Настройки</summary><small>Прототип 0.5.4</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
+    <details id="settings"><summary>Настройки</summary><small>Прототип 0.5.5</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
     <details class="product-sources" id="product-sources">
       <summary>Какие вещи в этом образе</summary><div id="product-source-list"></div>
     </details>
@@ -546,18 +546,21 @@ footer{min-height:15px}
     return accepted;
   }
   function bindGesture(target){
+    function aimAt(clientX,rect=target.getBoundingClientRect()){
+      setAim((clientX-rect.left-view.x)/view.scale);
+    }
     target.addEventListener('pointerdown',e=>{
       if(pointer||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)||modal||background||game.state.over||!assetsReady)return;
-      e.preventDefault();enableAudio();pointer={id:e.pointerId,startX:e.clientX,aim:game.state.aim,target,armed:game.state.tick>=game.state.nextDropTick};target.setPointerCapture(e.pointerId);sync();
+      e.preventDefault();enableAudio();pointer={id:e.pointerId,target,armed:game.state.tick>=game.state.nextDropTick};target.setPointerCapture(e.pointerId);if(pointer.armed)aimAt(e.clientX);sync();
     });
     target.addEventListener('pointermove',e=>{
       if(!pointer||e.pointerId!==pointer.id)return;e.preventDefault();
-      setAim(pointer.aim+(e.clientX-pointer.startX)/view.scale);
+      if(pointer.armed)aimAt(e.clientX);
     });
     target.addEventListener('pointerup',e=>{
       if(!pointer||e.pointerId!==pointer.id)return;
       const r=target.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom,armed=pointer.armed;
-      cancelPointer();if(inside&&armed)doDrop();else if(!inside)toast('Отменено');
+      cancelPointer();if(inside&&armed){aimAt(e.clientX,r);doDrop();}else if(!inside)toast('Отменено');
     });
     target.addEventListener('pointercancel',e=>{if(pointer&&e.pointerId===pointer.id)cancelPointer();});
     target.addEventListener('lostpointercapture',e=>{if(pointer&&e.pointerId===pointer.id)pointer=null;});
@@ -794,7 +797,7 @@ footer{min-height:15px}
     $('next-art').setAttribute('aria-label','Следующая вещь, ступень '+game.next()+': '+stageNames[game.next()]);
     canvas.setAttribute('aria-disabled',String(!assetsReady||!!modal||background||s.over));
     $('gesture-help').hidden=!assetsReady||!!modal||background||s.over||s.drops>0||!!pointer;
-    $('gesture-title').textContent=touchScreen.matches?'Веди пальцем по полю':'Зажми и двигай мышь';
+    $('gesture-title').textContent=touchScreen.matches?'Коснись поля в нужном месте':'Кликни в нужном месте';
     $('feedback').setAttribute('aria-pressed',String(saved.feedback));
     document.querySelectorAll('.step').forEach(n=>{n.classList.toggle('active',Number(n.dataset.tier)<=s.highest);n.title=stageNames[Number(n.dataset.tier)];n.setAttribute('aria-label',n.dataset.tier+'. '+n.title+(Number(n.dataset.tier)<=s.highest?', достигнуто':''));});
     $('goal-text').textContent=saved.completed[set.id]>0?'Образ собран · можно повторить':'5 + 5 = '+set.name;
