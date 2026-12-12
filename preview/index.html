@@ -11,7 +11,7 @@
 <style>:root{font-family:Arial,Helvetica,sans-serif;color:#2d332f;background:#eeebe5;font-synthesis:none;--ink:#2c352e;--muted:#6b6d64;--line:#cfcfc3;--accent:#8d9d77;--surface:#f6f3ed;--app-height:100svh}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 50% 0,#f8f6f1,#eeebe5 65%)}button,input{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #a17341;outline-offset:3px}button:disabled{opacity:.5;cursor:default}button:active:not(:disabled){transform:translateY(1px)}
 .game{width:min(100%,440px);height:var(--app-height);min-height:540px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 18px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;overflow:hidden}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{font-size:25px;letter-spacing:-1.3px;line-height:1;margin:0;font-weight:800}h1 span{font-size:15px;font-weight:500;letter-spacing:1.6px;margin-left:4px}.build{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:7px 0 0}.version{font-size:10px;color:#8c8d82}.tools{display:flex;gap:6px}.tool{border:1px solid var(--line);border-radius:11px;background:linear-gradient(#faf8f3,#e7e5df);min-height:44px;padding:0 10px;font-size:13px;box-shadow:0 2px 3px #353c3010}.tool[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.stats{display:grid;grid-template-columns:1fr 1fr 83px;align-items:center;border-top:1px solid var(--line);padding-top:10px}.stats>div{display:flex;flex-direction:column;gap:3px}.label{font-size:12px;color:var(--muted);line-height:1.3}strong{font-variant-numeric:tabular-nums;font-size:31px;letter-spacing:-1px;font-weight:500;line-height:1.05}.stats .up-next{flex-direction:row;align-items:center;justify-content:end;gap:7px}.next-token{position:relative;display:grid;place-items:center;min-width:45px;height:45px;border:1px solid #a6a99b;border-radius:50%;background:radial-gradient(circle at 35% 20%,#fffdf9,#e5e3d9);box-shadow:0 2px 4px #343a2920}.next-token canvas{width:37px;height:37px}.next-token>span{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;background:#f8f6ef;border:1px solid #8e9483;border-radius:50%;width:17px;height:17px;font-size:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr 83px;align-items:center;border-top:1px solid var(--line);padding-top:10px}.stats>div{display:flex;flex-direction:column;gap:3px}.label{font-size:12px;color:var(--muted);line-height:1.3}strong{font-variant-numeric:tabular-nums;font-size:31px;letter-spacing:-1px;font-weight:500;line-height:1.05}.stats .up-next{flex-direction:row;align-items:center;justify-content:end;gap:7px}
 .collection{display:flex;justify-content:space-between;align-items:center;gap:8px}.steps{display:flex;align-items:center;gap:7px}.step{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid #b9bcae;border-radius:50%;background:linear-gradient(#faf8f3,#e5e3d9);opacity:.4}.step.active{opacity:1;border-color:#909b81}.step canvas{width:28px;height:28px}.step small{position:absolute;bottom:-4px;right:-3px;display:grid;place-items:center;font-size:9px;width:13px;height:13px;background:#f9f7f1;border-radius:50%;color:#48533e;border:1px solid #bbc1ac}
 .arena{position:relative;flex:1;min-height:140px;background:#f7f4ee;border:1px solid #b8bcae;border-radius:19px;overflow:hidden;isolation:isolate;box-shadow:inset 0 2px 8px #54573f12,0 4px 12px #45493608}#board{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}.toast{position:absolute;top:17%;left:50%;transform:translate(-50%,-6px);max-width:92%;padding:11px 15px;border-radius:10px;background:#313d32;color:#fff;opacity:0;pointer-events:none;font-size:14px;text-align:center;transition:opacity .15s,transform .15s;box-shadow:0 6px 15px #27372920}.toast.show{opacity:1;transform:translate(-50%,0)}
 .primary{border:1px solid #2e352e;border-radius:12px;background:linear-gradient(#414b41,#29332b);color:#fff;min-height:48px;font-size:15px;padding:10px 18px;white-space:normal;box-shadow:0 3px 4px #28362720,inset 0 1px #ffffff20;transition:opacity .1s}.primary span{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border:1px solid #94a184;border-radius:50%;margin-left:7px;font-size:11px}.secondary{display:block;width:100%;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:14px;margin-top:8px;padding:8px}.goal{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 3px;border:0;background:transparent;text-align:left;color:#5d694f;font-size:12px}.goal canvas{width:30px;height:30px;flex-shrink:0}.goal-mark{margin-left:auto;font-size:11px;color:#778369;white-space:nowrap}footer{min-height:15px;font-size:11px;color:var(--muted);text-align:center;line-height:1.35;flex-shrink:0}#storage-note{display:block;color:#9c572c;font-size:11px}
@@ -35,7 +35,7 @@
 .tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #feedback[aria-pressed=false]::after{content:"";position:absolute;width:25px;height:2px;background:currentColor;transform:rotate(-45deg);box-shadow:0 -1px var(--surface)}
 .brand-lockup .game-wordmark{margin:0;width:min(42vw,166px)}
-.stats{grid-template-columns:1fr 1fr auto}.next-token{width:54px;height:54px}.next-token canvas{width:46px;height:46px}.next-token>span,.step small{font-weight:bold;font-size:11px;width:16px;height:16px}
+.stats{grid-template-columns:1fr 1fr auto}.step small{font-weight:bold;font-size:11px;width:16px;height:16px}
 .step:last-child{outline:2px solid #71835b;outline-offset:1px}.step:last-child small{background:#374a33;color:white}.step{opacity:.64}.step.active{opacity:1}
 footer{min-height:15px}
 .sheet{max-height:100%;padding:clamp(12px,2.2vh,22px)}
@@ -77,6 +77,9 @@ footer{min-height:15px}
 @media(max-height:700px),(max-width:350px){.step{width:36px;height:36px}.goal{gap:4px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.step canvas{transition:none}}
 .goal strong{font-size:13px;line-height:1.4;letter-spacing:0}@media(max-width:350px){.goal strong{font-size:12px}}
+
+.next-token{position:relative;width:54px;height:54px;flex:none}
+.next-token canvas{position:absolute;inset:-6px;width:66px;height:66px;filter:drop-shadow(0 2px 3px #41463126)}
 </style>
 </head>
 <body>
@@ -88,7 +91,7 @@ footer{min-height:15px}
   <section class="stats" aria-label="Результат">
     <div><span class="label">Очки</span><strong id="score">0</strong></div>
     <div><span class="label">Мой рекорд</span><strong id="best">0</strong></div>
-    <div class="up-next"><span class="label">Дальше</span><span class="next-token"><canvas id="next-art" data-width="64" data-height="64" aria-label="Следующая вещь"></canvas><span id="next-tier">1</span></span></div>
+    <div class="up-next"><span class="label">Дальше</span><span class="next-token"><canvas id="next-art" width="198" height="198" role="img" aria-label="Следующая вещь"></canvas></span></div>
   </section>
   <div class="collection">
     <div class="steps" aria-label="Пять ступеней набора">
@@ -116,7 +119,7 @@ footer{min-height:15px}
       <button class="reset-progress" id="download-card">Сохранить PNG</button><small id="share-note" role="status"></small>
     </section>
     <button id="dialog-primary" class="primary" disabled>Загрузка…</button><button id="dialog-secondary" class="secondary" hidden>Продолжить</button>
-    <details id="settings"><summary>Настройки</summary><small>Прототип 0.5.1</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
+    <details id="settings"><summary>Настройки</summary><small>Прототип 0.5.2</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
     <details class="product-sources" id="product-sources">
       <summary>Какие вещи в этом образе</summary><div id="product-source-list"></div>
     </details>
@@ -573,7 +576,11 @@ footer{min-height:15px}
     if(!assetsReady)return;
     const next=W.nextSet(game.state.setId),key=[game.state.setId,game.next(),W.unlockedCount(saved)].join(':');
     if(force||auxKey!==key){
-      auxKey=key;Art.canvas($('next-art'),'garment',game.state.setId,game.next());
+      auxKey=key;
+      const preview=$('next-art').getContext('2d');
+      preview.setTransform(3,0,0,3,0,0);
+      preview.clearRect(0,0,66,66);
+      token(game.next(),33,33,26,1,0,preview);
       document.querySelectorAll('canvas[data-stage]').forEach(node=>Art.canvas(node,'garment',game.state.setId,Number(node.dataset.stage)));
       Art.canvas($('goal-art'),'garment',game.state.setId,5);
     }
@@ -763,7 +770,7 @@ footer{min-height:15px}
   function sync(){
     const s=game.state,current=game.current(),set=active(),next=W.nextSet(set.id),stageNames=set.stageNames;
     $('score').textContent=String(s.score);$('best').textContent=String(saved.best);$('active-set').textContent='Образ: '+set.shortName;
-    $('next-tier').textContent=String(game.next());$('next-art').setAttribute('aria-label','Следующая вещь: '+stageNames[game.next()]);
+    $('next-art').setAttribute('aria-label','Следующая вещь, ступень '+game.next()+': '+stageNames[game.next()]);
     canvas.setAttribute('aria-disabled',String(!assetsReady||!!modal||background||s.over));
     $('gesture-help').hidden=!assetsReady||!!modal||background||s.over||s.drops>0||!!pointer;
     $('gesture-title').textContent=touchScreen.matches?'Веди пальцем по полю':'Зажми и двигай мышь';
@@ -776,7 +783,8 @@ footer{min-height:15px}
     if(status!==lastStatus){$('status').textContent=status;lastStatus=status;}paintAux();
   }
   const shades=[null,['#edf1e3','#cbd4be','#788969'],['#f5e8d9','#dfc7ab','#a48264'],['#ece6f1','#cfc4da','#857493'],['#e3edf2','#bacfd9','#587789'],['#eff1d2','#c0cd94','#536639']];
-  function token(tier,x,y,radius,alpha=1,pulse=0){
+  const fieldContext=ctx;
+  function token(tier,x,y,radius,alpha=1,pulse=0,ctx=fieldContext){
     const [base,rim,edge]=shades[tier];
     ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);
     if(!reduced.matches&&pulse){ctx.translate(0,pulse*radius*.085);ctx.scale(1+pulse*.07,1-pulse*.085);}
