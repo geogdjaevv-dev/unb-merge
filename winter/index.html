@@ -167,8 +167,8 @@ canvas.snow,.sheet #hero-stage canvas.snow{position:absolute;inset:0;width:100%;
  body,.overlay{background:var(--paper)!important;isolation:isolate}
  body::before,body::after,.overlay::before,.overlay::after{
  content:"";position:fixed;top:0;bottom:0;width:50vw;background:var(--scene) left center/max(100vh,72vw) auto no-repeat;z-index:-1;pointer-events:none}
- body::before,.overlay::before{left:0;mask-image:linear-gradient(to right,#000 64%,transparent)}
- body::after,.overlay::after{right:0;background-position:right center;mask-image:linear-gradient(to left,#000 64%,transparent)}
+ body::before,.overlay::before{left:0;background-image:linear-gradient(to right,transparent 64%,var(--paper)),var(--scene);background-size:100% 100%,max(100vh,72vw) auto}
+ body::after,.overlay::after{right:0;background-position:right center;background-image:linear-gradient(to left,transparent 64%,var(--paper)),var(--scene);background-size:100% 100%,max(100vh,72vw) auto}
 }
 canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index:1}
 .music-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 6px}
@@ -220,6 +220,11 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
 .gesture-help{padding:9px 10px;font-size:13px}
 .gesture-help small{font-size:12px}
 }
+
+.arena{contain:paint}
+footer{min-height:17px}
+#board{outline:none}
+#board:focus-visible{outline:2px solid #81906d;outline-offset:-4px}
 </style>
 </head>
 <body>
@@ -639,7 +644,9 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
   syncFullscreen();
   function resize(){
     const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
+    const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(canvas.width!==w)canvas.width=w;
+    if(canvas.height!==h)canvas.height=h;
     const scale=Math.min(r.width/RULES.width,r.height/RULES.height);
     view={width:r.width,height:r.height,scale,x:(r.width-RULES.width*scale)/2,y:(r.height-RULES.height*scale)/2,dpr};
   }
@@ -672,7 +679,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
   function setAim(value){game.aim(value);}
   function cancelPointer(){
     if(!pointer)return;
-    const old=pointer;pointer=null;if(old.target.hasPointerCapture(old.id))old.target.releasePointerCapture(old.id);
+    const old=pointer;pointer=null;window.UNBSnowAim?.(false);if(old.target.hasPointerCapture(old.id))old.target.releasePointerCapture(old.id);
   }
   function doDrop(){
     if(!assetsReady||modal||background)return false;
@@ -686,7 +693,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
     }
     target.addEventListener('pointerdown',e=>{
       if(pointer||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)||modal||background||game.state.over||!assetsReady)return;
-      e.preventDefault();enableAudio();pointer={id:e.pointerId,target,armed:game.state.tick>=game.state.nextDropTick};target.setPointerCapture(e.pointerId);if(pointer.armed)aimAt(e.clientX);sync();
+      e.preventDefault();enableAudio();pointer={id:e.pointerId,target,armed:game.state.tick>=game.state.nextDropTick};target.setPointerCapture(e.pointerId);window.UNBSnowAim?.(true);if(pointer.armed)aimAt(e.clientX);sync();
     });
     target.addEventListener('pointermove',e=>{
       if(!pointer||e.pointerId!==pointer.id)return;e.preventDefault();
@@ -698,7 +705,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
       cancelPointer();if(inside&&armed){aimAt(e.clientX,r);doDrop();}else if(!inside)toast('Отменено');
     });
     target.addEventListener('pointercancel',e=>{if(pointer&&e.pointerId===pointer.id)cancelPointer();});
-    target.addEventListener('lostpointercapture',e=>{if(pointer&&e.pointerId===pointer.id)pointer=null;});
+    target.addEventListener('lostpointercapture',e=>{if(pointer&&e.pointerId===pointer.id)cancelPointer();});
     target.addEventListener('contextmenu',e=>e.preventDefault());
   }
   bindGesture(canvas);
@@ -934,16 +941,21 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
     if(changed)persist();
     if(game.state.over&&!modal)openModal('over');else if(reveal){openModal('reveal',reveal);if(W.collectedCount(saved)===3)window.showWin();}
   }
+  let hudKey;
   function sync(){
     const s=game.state,current=game.current(),set=active(),next=W.nextSet(set.id),stageNames=set.stageNames;
-    $('score').textContent=String(s.score);$('best').textContent=W.collectedCount(saved)+'/3';$('active-set').textContent='Образ: '+set.shortName;
-    $('next-art').setAttribute('aria-label','Следующая вещь, ступень '+game.next()+': '+stageNames[game.next()]);
-    canvas.setAttribute('aria-disabled',String(!assetsReady||!!modal||background||s.over));
-    $('gesture-help').hidden=!assetsReady||!!modal||background||s.over||s.drops>0||!!pointer;
-    $('gesture-title').textContent=touchScreen.matches?'Коснись поля в нужном месте':'Кликни в нужном месте';
-    $('feedback').setAttribute('aria-pressed',String(saved.feedback));
-    document.querySelectorAll('.step').forEach(n=>{n.classList.toggle('active',Number(n.dataset.tier)<=s.highest);n.title=stageNames[Number(n.dataset.tier)];n.setAttribute('aria-label',n.dataset.tier+'. '+n.title+(Number(n.dataset.tier)<=s.highest?', достигнуто':''));});
-    $('goal-text').textContent=saved.completed[set.id]>0?'Образ собран · можно повторить':'5 + 5 = '+set.name;
+    const signature=[s.setId,s.score,s.drops,s.highest,s.over,saved.best,saved.completed[set.id],W.collectedCount(saved),saved.feedback,game.next(),assetsReady,modal,background,!!pointer,touchScreen.matches].join('|');
+    if(hudKey!==signature){
+      hudKey=signature;
+      $('score').textContent=String(s.score);$('best').textContent=W.collectedCount(saved)+'/3';$('active-set').textContent='Образ: '+set.shortName;
+      $('next-art').setAttribute('aria-label','Следующая вещь, ступень '+game.next()+': '+stageNames[game.next()]);
+      canvas.setAttribute('aria-disabled',String(!assetsReady||!!modal||background||s.over));
+      $('gesture-help').hidden=!assetsReady||!!modal||background||s.over||s.drops>0||!!pointer;
+      $('gesture-title').textContent=touchScreen.matches?'Коснись поля в нужном месте':'Кликни в нужном месте';
+      $('feedback').setAttribute('aria-pressed',String(saved.feedback));
+      document.querySelectorAll('.step').forEach(n=>{n.classList.toggle('active',Number(n.dataset.tier)<=s.highest);n.title=stageNames[Number(n.dataset.tier)];n.setAttribute('aria-label',n.dataset.tier+'. '+n.title+(Number(n.dataset.tier)<=s.highest?', достигнуто':''));});
+      $('goal-text').textContent=saved.completed[set.id]>0?'Образ собран · можно повторить':'5 + 5 = '+set.name;
+    }
     let status='Две одинаковые вещи дают следующую';
     if(s.over)status='Попытка завершена';else if(s.dangerTicks)status='Выше линии · осталось '+Math.max(1,Math.ceil(RULES.dangerGrace-s.dangerTicks/120))+' с';
     else if(!game.spawnClear())status='Сдвинь прицел — в этом месте тесно';else if(s.drops>0)status='';
@@ -1165,6 +1177,9 @@ fitTV();addEventListener('resize',fitTV);
       ctx.drawImage(sprite,f.x-r,f.y-r,r*2,r*2);
     }
   }
+  // During aiming leave the last side frames intact, without clearing the canvases.
+  let aiming=false;
+  window.UNBSnowAim=value=>{aiming=value;last=0;schedule()};
   function tick(now) {
     frame = 0;
     const dt = last ? Math.min((now-last)/1000,.065) : 0;
@@ -1173,7 +1188,7 @@ fitTV();addEventListener('resize',fitTV);
     schedule();
   }
   function schedule() {
-    if (document.hidden || reduced.matches || !active.size) {
+    if (aiming || document.hidden || reduced.matches || !active.size) {
       cancelAnimationFrame(frame); frame = last = 0;
     } else if (!frame) frame = requestAnimationFrame(tick);
   }
@@ -1199,7 +1214,7 @@ fitTV();addEventListener('resize',fitTV);
       const s = fields.get(e.target);
       if (!s) continue;
       const {width:w,height:h} = e.contentRect;
-      const dpr = Math.min(devicePixelRatio || 1,2);
+      const dpr = s.node.classList.contains("landscape-snow") ? Math.min(devicePixelRatio || 1,1,1080/h) : Math.min(devicePixelRatio || 1,2);
       s.w = w; s.h = h;
       s.node.width = Math.round(w*dpr); s.node.height = Math.round(h*dpr);
       s.ctx.setTransform(dpr,0,0,dpr,0,0);
