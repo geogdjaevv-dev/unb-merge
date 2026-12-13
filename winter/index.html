@@ -179,6 +179,47 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
 
 #choices:has(.earned){margin-top:7px;align-items:center}
 #choices #winter-gift.earned{order:-1;background:var(--berry);color:var(--onaction);font-size:15px;text-decoration:none;padding:0 20px;min-height:44px;font-weight:bold;border-radius:13px}
+/* Winter typography */
+html{--muted:#485747}
+html[data-theme=ice]{--muted:#394f63}
+html[data-theme=night]{--muted:#ebdfc6}
+body,button,select{font-family:Arial,Helvetica,sans-serif}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:weight}
+.sheet #dialog-title,#winter-title,#chooser h2{font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.sheet>p#dialog-body,.win-copy p{font-size:14px;line-height:1.4;text-wrap:pretty}
+.sheet[data-kind=start] #dialog-body{font-size:clamp(15px,4.6vw,18px);font-weight:600;line-height:1.25}
+.sheet #settings,.sheet .eyebrow,.sheet .selection-hint,.sheet .prototype-note,#storage-note,.build,.label,#status{color:var(--muted)}
+.sheet #settings small,.sheet .prototype-note{font-size:11px;line-height:1.35}
+.sheet .eyebrow{font-size:11px;letter-spacing:.07em;font-weight:700}
+.sheet>p.selection-hint,#status,.build,.label{font-size:12px;line-height:1.35}
+.sheet #dialog-primary,.win-copy a{font-size:16px;font-weight:700;letter-spacing:0;border-color:transparent}
+.sheet #dialog-primary.destructive{background:#863b32;color:#fff}
+.sheet .secondary,.sheet .reward-actions button,.sheet #choices button,.sheet summary,.sheet .reset-progress,.sheet .product-sources a{font-size:14px;font-weight:500;color:var(--ink);text-underline-offset:3px}
+.sheet #choices .earned{font-size:15px}
+.sheet .set-card-name{font-size:12px;line-height:1.2}
+.sheet .set-card-status{font-size:11px;line-height:1.25}
+[data-theme=ice] .sheet .set-card{background:#f7fbff;color:#203a53;border-color:#a6bbc9}
+[data-theme=ice] .sheet .set-card-status{color:#40566a}
+[data-theme=ice] .sheet .set-card[aria-pressed=true]{background:#daeaf7;box-shadow:inset 0 0 0 1px #365872;border-color:#365872}
+[data-theme=night] .sheet .set-card[aria-pressed=true]{background:#ffe5ae;border-color:#f1d094;box-shadow:inset 0 0 0 1px #ba9451}
+.gesture-help{color:var(--ink);background:var(--paper);border:1px solid var(--line);font-size:14px;font-weight:700}
+.gesture-help small{color:var(--muted);font-size:13px;font-weight:400}
+.toast{background:var(--action);color:var(--onaction);font-size:14px;font-weight:600}
+#goal,#goal .goal-mark{font-size:12px;font-weight:500}
+#goal strong{font-size:14px;font-weight:700}
+.stats strong,.win-score strong{font-variant-numeric:tabular-nums}
+.music-row select{background:var(--paper);color:var(--ink);border-color:var(--line)}
+#chooser .music-row select{background:#fffaf0;color:#23372b}
+@media(max-height:700px),(max-width:355px){
+.sheet .set-card-name{font-size:11px}
+.sheet>p#dialog-body,.win-copy p,.sheet #choices button{font-size:13px}
+.sheet[data-kind=start] #dialog-body{font-size:15px}
+.sheet .prototype-note{font-size:10px}
+#goal,#goal .goal-mark{font-size:11px}
+#goal strong{font-size:12px}
+.gesture-help{padding:9px 10px;font-size:13px}
+.gesture-help small{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -218,7 +259,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
       <button class="reset-progress" id="download-card">Сохранить PNG</button><small id="share-note" role="status"></small>
     </section>
     <button id="dialog-primary" class="primary" disabled>Загрузка…</button><button id="dialog-secondary" class="secondary" hidden>Продолжить</button>
-    <nav id="choices"><button onclick="choose()">Оформление</button><button id="winter-gift" onclick="showWin()">Посмотреть финал</button></nav><details id="settings"><summary>Настройки</summary><small>Прототип 0.5.5</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
+    <nav id="choices"><button onclick="choose()">Оформление</button><button id="winter-gift" onclick="showWin()">Посмотреть финал</button></nav><details id="settings"><summary>Настройки</summary><small>Зимняя версия</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
     <details class="product-sources" id="product-sources">
       <summary>Какие вещи в этом образе</summary><div id="product-source-list"></div>
     </details>
@@ -786,6 +827,12 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
       });
       if(kind==='wardrobe')populateSources(selection);
       $('dialog-secondary').hidden=kind==='start'||(same&&!game.state.over);
+      if(kind==='start'&&done){
+        $('dialog-title').textContent='Все три образа собраны!';
+        $('dialog-body').textContent='С Новым годом!';
+        $('selection-hint').textContent='Открой «Моя скидка», чтобы сделать скриншот.';
+        $('dialog-primary').textContent='Играть ещё';
+      }
       if(kind==='wardrobe'&&same&&!game.state.over)$('dialog-primary').textContent='Вернуться в игру';
     }else if(kind==='reveal'){
       const set=setFor(modalData.setId),next=modalData.result.newlyUnlocked&&setFor(modalData.result.newlyUnlocked);
@@ -929,7 +976,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
     previousDanger=danger;
     ctx.lineWidth=danger?2+(reduced.matches?0:.65*Math.sin(s.tick*.09)):1;
     ctx.strokeStyle=danger?'#b24e37':'#a8b098';ctx.setLineDash([6,7]);ctx.beginPath();ctx.moveTo(12,RULES.line);ctx.lineTo(348,RULES.line);ctx.stroke();ctx.setLineDash([]);
-    ctx.font='11px Arial';ctx.fillStyle=danger?'#aa5c42':'#8a947d';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.lineWidth=1;if(danger)ctx.fillText('Освободи место под линией',19,RULES.line-9);
+    ctx.font='bold 13px Arial';ctx.fillStyle=danger?(document.documentElement.dataset.theme==='night'?'#ffcdab':'#913722'):'#8a947d';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.lineWidth=1;if(danger)ctx.fillText('Освободи место под линией',19,RULES.line-9);
     if(danger){ctx.fillStyle='#b56850';ctx.fillRect(12,RULES.line+5,336*Math.min(1,s.dangerTicks/(RULES.dangerGrace*120)),2);}
     effects=effects.filter(e=>s.tick-e.tick<70);
     for(const body of game.items){
@@ -958,7 +1005,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
           ctx.fillStyle=glow;ctx.fillRect(e.x-100,e.y-100,200,200);
         }
         ctx.strokeStyle='#8c9d74';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(e.x,e.y,RULES.radii[e.tier]+age*23,0,Math.PI*2);ctx.stroke();}
-      ctx.fillStyle='#5e7548';ctx.font='500 16px Arial';ctx.textAlign='center';ctx.fillText(e.type==='look_completed'?'Образ +160':'+'+e.points,e.x,e.y-RULES.radii[e.tier]-9-(reduced.matches?0:age*22));ctx.restore();
+      ctx.fillStyle=document.documentElement.dataset.theme==='night'?'#ffdf95':'#334f33';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.fillText(e.type==='look_completed'?'Образ +160':'+'+e.points,e.x,e.y-RULES.radii[e.tier]-9-(reduced.matches?0:age*22));ctx.restore();
     }
   }
   function frame(now){
