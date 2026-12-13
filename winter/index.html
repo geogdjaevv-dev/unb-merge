@@ -107,6 +107,14 @@ footer{min-height:15px}
 .win-copy a {display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--action);color:var(--onaction);font-size:16px;text-decoration:none;font-weight:bold}
 @media(max-height:630px){.win-copy p{font-size:13px;margin:6px auto 10px}.win-scene{height:32svh}.win-logo>svg{width:125px}}
 .win-inner:focus {outline:none}
+
+#winter-title{margin:12px 0 3px;font-size:clamp(23px,7vw,32px)}
+.win-summary{margin:0 0 12px;font-size:15px}
+.win-score{display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;color:var(--berry);margin-bottom:12px}
+.win-score strong{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+#winter-win .win-copy h3{font-size:19px}
+@media(max-height:740px){.win-scene{height:31svh}.win-inner{padding-top:12px}.win-summary{margin-bottom:7px}.win-score{margin-bottom:6px}.win-copy{padding:10px 5%}.win-copy p{font-size:13px;margin:6px auto 10px}}
+@media(max-height:590px){.win-scene{height:29svh}.win-score strong{font-size:23px}#winter-title{margin-top:7px}}
 html{--paper:#fff8ee;--ink:#172e22;--action:#183d29;--onaction:#fffdf7;--berry:#9d2529;--veil:#fff7ebed}
 html[data-theme=night]{--paper:#0e2c22;--ink:#fff5da;--action:#f1d094;--onaction:#142f22;--berry:#ffdc95;--muted:#e5dabf;--line:#857b57;--veil:#092619e8}
 html[data-theme=ice]{--paper:#eef6ff;--ink:#172f42;--action:#375976;--onaction:white;--berry:#345b80;--veil:#eff8ffda}
@@ -168,6 +176,9 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
 .music-row .music-switch:not(.tool),#chooser .music-row .music-switch{margin:0}
 .sheet:not([data-kind=start]):not([data-kind=wardrobe]) .music-row select{display:none}
 @media(max-width:350px){.music-row{gap:4px}.music-row select{font-size:11px}}
+
+#choices:has(.earned){margin-top:7px;align-items:center}
+#choices #winter-gift.earned{order:-1;background:var(--berry);color:var(--onaction);font-size:15px;text-decoration:none;padding:0 20px;min-height:44px;font-weight:bold;border-radius:13px}
 </style>
 </head>
 <body>
@@ -207,7 +218,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
       <button class="reset-progress" id="download-card">Сохранить PNG</button><small id="share-note" role="status"></small>
     </section>
     <button id="dialog-primary" class="primary" disabled>Загрузка…</button><button id="dialog-secondary" class="secondary" hidden>Продолжить</button>
-    <nav id="choices"><button onclick="choose()">Оформление</button><button onclick="showWin()">Посмотреть финал</button></nav><details id="settings"><summary>Настройки</summary><small>Прототип 0.5.5</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
+    <nav id="choices"><button onclick="choose()">Оформление</button><button id="winter-gift" onclick="showWin()">Посмотреть финал</button></nav><details id="settings"><summary>Настройки</summary><small>Прототип 0.5.5</small><button id="reset-progress" class="reset-progress" type="button" hidden>Сбросить прогресс</button></details>
     <details class="product-sources" id="product-sources">
       <summary>Какие вещи в этом образе</summary><div id="product-source-list"></div>
     </details>
@@ -373,7 +384,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
     for(const set of SETS)completed[set.id]=validCount(source.completed&&source.completed[set.id]);
     if(source.schema!==2&&source.unlocked===true)completed.practice=Math.max(1,completed.practice);
     for(let i=SETS.length-1;i>0;i--)if(completed[SETS[i].id]>0)completed[SETS[i-1].id]=Math.max(1,completed[SETS[i-1].id]);
-    const value={schema:2,best:validCount(source.best),feedback:source.feedback===true,completed,selectedSet:'practice'};
+    const value={schema:2,total:validCount(source.total??source.best),best:validCount(source.best),feedback:source.feedback===true,completed,selectedSet:'practice'};
     if(isUnlocked(value,source.selectedSet))value.selectedSet=source.selectedSet;
     return value;
   }
@@ -548,7 +559,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
   const originalKey='unb.merge.real.v1',storageKey='unb.winter.demo1',reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let saved=W.normalize(null),storageOK=true;
   try{saved=W.normalize(JSON.parse(localStorage.getItem(storageKey)??'null'));}catch{storageOK=false;}
-  function persist(){try{localStorage.setItem(storageKey,JSON.stringify(saved));storageOK=true;}catch{storageOK=false;}$('storage-note').hidden=storageOK;}
+  window.winterResult=()=>({total:saved.total,complete:W.collectedCount(saved)===3});function persist(){try{localStorage.setItem(storageKey,JSON.stringify(saved));storageOK=true;}catch{storageOK=false;}$('storage-note').hidden=storageOK;}
   persist();
   let game=createGame({setId:saved.selectedSet}),pendingSet=saved.selectedSet;
   let assetsReady=false,modal='loading',modalData={},returnFocus=null,background=document.hidden;
@@ -714,6 +725,8 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
     const showCard=kind==='reveal'||(kind==='wardrobe'&&saved.completed[selection.id]>0);
     const sheet=$('overlay').querySelector('.sheet');
     sheet.dataset.kind=kind;
+ const gift=$('winter-gift'),done=W.collectedCount(saved)===3;
+ gift.textContent=done?'Моя скидка':'Посмотреть финал';gift.classList.toggle('earned',done);
     sheet.scrollTop=0;
     sheet.classList.toggle('has-card',showCard);
     $('sets-grid').hidden=!pick;
@@ -861,7 +874,7 @@ canvas.snow.landscape-snow{position:fixed;inset:auto;pointer-events:none;z-index
   window.addEventListener('blur',()=>{cancelPointer();if(assetsReady&&!modal&&!game.state.over&&game.state.drops>0)openModal('pause');});
   function processEvents(){
     let reveal=null,changed=false;
-    for(const e of game.drainEvents()){
+    for(const e of game.drainEvents()){if(e.points&&W.collectedCount(saved)<3){saved.total+=e.points;changed=true;}
       if(e.type==='drop'){chain=0;lastMerge=-Infinity;feedback('drop');}
       if(e.type==='merge'){chain=e.tick-lastMerge<90?chain+1:0;lastMerge=e.tick;effects.push(e);feedback('merge',e.tier);}
       if(e.type==='look_completed'){
@@ -1011,14 +1024,15 @@ fitTV();addEventListener('resize',fitTV);
     <div class="win-inner" tabindex="-1" autofocus>
       <div class="win-logo"></div>
       <button type="button" class="win-close" aria-label="Закрыть поздравление">×</button>
-      <h2 id="winter-title">Все три образа собраны!</h2>
+      <h2 id="winter-title">С Новым годом!</h2>
+      <p class="win-summary"></p>
       <div class="win-scene">
         <canvas class="snow" aria-hidden="true"></canvas>
         <canvas class="win-cast" width="1080" height="732" role="img" aria-label="Героини UNBASIC, UNBFIT и Joyful SKY"></canvas>
       </div>
       <div class="win-copy">
-        <span>Прототип · Для обсуждения</span>
-        <h3>Твоя новогодняя скидка</h3>
+        <div class="win-score">Общий счёт <strong></strong></div>
+        <h3>Как получить скидку</h3>
         <p>Сделай скриншот этого экрана и оставь заявку на сайте. Когда менеджер свяжется с тобой, отправь ему скриншот. Он учтёт скидку до оплаты.</p>
         <a href="https://unbbrand.ru/" target="_blank" rel="noopener noreferrer">Перейти в каталог</a>
       </div>
@@ -1038,6 +1052,9 @@ fitTV();addEventListener('resize',fitTV);
     UNBArt.hero(ctx, 1, 268, 28, 550, 720);
   });
   window.showWin = () => {
+    const result=window.winterResult();
+    panel.querySelector('.win-summary').textContent=result.complete?'Все три образа собраны!':'Предпросмотр финала';
+    panel.querySelector('.win-score strong').textContent=String(result.total).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
   };
@@ -1234,7 +1251,7 @@ function play(){
  if(!source){source=ctx.createBufferSource();source.buffer=compose();source.loop=true;const gain=ctx.createGain();source.fade=gain.gain;gain.gain.value=0;gain.gain.linearRampToValueAtTime(1,ctx.currentTime+.12);source.connect(gain);gain.connect(ctx.destination);source.start()}
  }catch{}
 }
-for(const parent of [chooser,document.querySelector('.sheet'),document.querySelector('.tools'),document.querySelector('.win-inner')]){
+for(const parent of [chooser,document.querySelector('.sheet'),document.querySelector('.tools')]){
  const button=document.createElement('button');button.className='music-switch';
  if(parent.matches('.tools'))button.classList.add('tool');
  button.onclick=()=>{enabled=!enabled;try{localStorage.setItem(key,enabled?'on':'off')}catch{}
