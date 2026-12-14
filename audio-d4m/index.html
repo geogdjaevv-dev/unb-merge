@@ -248,71 +248,29 @@ dialog#winter-loader b:after{background:#8c3723}
 #radio section button[aria-pressed=true]{background:#f2dfbe;font-weight:bold}
 #radio section button[aria-pressed=true]:before{content:'♫  '}
 #radio footer button{background:#183d29;color:white;text-align:center;margin-top:12px}
-canvas.landscape-snow{contain:strict;isolation:isolate;transform:translateZ(0)}#game{height:calc(var(--app-height) - 48px - env(safe-area-inset-bottom))!important}
-#debugbar{position:fixed;bottom:env(safe-area-inset-bottom);left:50%;transform:translateX(-50%);width:min(96vw,405px);display:flex;gap:6px;z-index:9000;padding:3px}
-#debugbar button{height:41px;border-radius:10px;font:600 14px Arial;flex:1;background:#163929;color:white;border:0}
-#debugbar #heard{background:#893820}
-#overlay:not([hidden])~#debugbar{display:none}
-body:has(#overlay:not([hidden])) #debugbar{display:none}
-.arena{isolation:isolate}.arena canvas.field-snow{z-index:-1;pointer-events:none;mask-image:linear-gradient(#0009,#000 50%,#000b)}.field-snow[hidden]{display:none!important}</style>
+canvas.landscape-snow{contain:strict;isolation:isolate;transform:translateZ(0)}
+.arena{isolation:isolate}.arena canvas.field-snow{z-index:-1;pointer-events:none;mask-image:linear-gradient(#0009,#000 50%,#000b)}.field-snow[hidden]{display:none!important}#goal{padding:4px 5px 4px 9px;gap:6px;border:1px solid #163b29;background:#183c2b;color:#fff4db}
+#goal strong{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid #bc9254;color:#213629;background:linear-gradient(115deg,#fff1ce,#edcd91);padding:0 10px;min-height:35px;font-weight:bold}
+#goal strong span{font-size:20px;line-height:1}
+#goal .goal-mark{color:#f5d399}
+@media(max-width:370px){#goal strong{gap:4px;padding:0 6px;font-size:12px}#goal{gap:3px;padding-left:4px}#goal strong span{display:none}}
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;background:transparent;color:#163627;box-sizing:border-box;font:15px/1.4 Arial,sans-serif}
+#tour::backdrop{background:transparent}
+#tour i{position:absolute;border-radius:14px;box-shadow:0 0 0 2px #f7d798,0 0 0 5000px #0e201bc2}
+#tour article{position:absolute;width:min(342px,calc(100% - 24px));padding:18px;border:1px solid #ead3aa;border-radius:19px;background:#fff9ee;box-sizing:border-box;box-shadow:0 14px 40px #0c180f35;text-align:left;overflow:auto}
+#tour small{color:#905432;font:bold 11px Arial;letter-spacing:1.2px}
+#tour h2{font:bold 23px/1.14 Arial;margin:7px 0}
+#tour p{margin:0 0 16px;color:#425344;font:15px/1.4 Arial}
+#tour nav{display:flex;gap:6px;align-items:center}
+#tour button{border:0;border-radius:11px;padding:0 10px;min-height:43px;background:#173e2c;color:white;font:600 14px Arial;flex:1}
+#tour button:first-child{color:#4d5547;background:transparent;flex:none;padding:0 5px}
+#tour #expand{background:#efd29b;color:#203a29}
+#tour:has(#expand:not([hidden])) nav{flex-wrap:wrap}
+#tour #expand:not([hidden]){flex:1 0 100%;order:-1}
+body:has(#tour[open]) #gesture-help{visibility:hidden}
+</style>
 </head>
-<body><script>(()=>{
-const now=()=>performance.now(),events=[];let last=0,worst=0,n=0,base=0;
-const btn=document.createElement('button'),panel=document.createElement('dialog');
-btn.id='diag';btn.style.cssText='position:fixed;bottom:2px;right:2px;z-index:9000;background:#163929;color:white;font:12px monospace;border:0;border-radius:6px;padding:5px';btn.textContent='LOG';
-panel.style.cssText='width:min(90vw,540px);padding:16px;background:#fff9ed;color:#173427;border:0;border-radius:14px';
-panel.innerHTML='<b>Диагностика · UNB Snow D5</b><p>Нажимай «Слышу треск» во время игры. Время в секундах, задержки в мс.</p><pre id="diaglog" style="font:12px monospace;white-space:pre-wrap;max-height:48vh;overflow:auto;text-align:left"></pre><button>Сохранить лог</button> <button>Закрыть</button>';
-const bar=document.createElement('div'),heard=document.createElement('button');bar.id='debugbar';heard.id='heard';heard.textContent='Слышу треск';btn.style.cssText='';bar.append(heard,btn);document.body.append(bar,panel);
-let resetMark;heard.onclick=()=>{traceUNB('МЕТКА ТРЕСК');window.saveMark?.();snapshot();heard.textContent='✓ Отмечено';clearTimeout(resetMark);resetMark=setTimeout(()=>heard.textContent='Слышу треск',900)};
-const log=document.querySelector('#diaglog');
-window.traceUNB=(msg)=>{events.push((now()/1000).toFixed(2)+' '+msg);if(events.length>4500)events.shift();if(msg==='Открыт журнал'){log.textContent=events.join('\n');log.scrollTop=log.scrollHeight}};
-
-const probes=new Map();
-window.observeSound=(ctx,id,info)=>{
- if(!ctx)return;
- if(!probes.has(ctx)){
-   probes.set(ctx,{id,info});
-   traceUNB(id+' '+ctx.sampleRate+' Гц, выход '+Math.round((ctx.outputLatency||0)*1000)+' мс');
- }else probes.get(ctx).info=info
-};
-function snapshot(){
- for(const [ctx,p] of probes){
- try{
- const st=ctx.playbackStats||ctx.playoutStats;
- traceUNB(p.id+' '+p.info()+' '+ctx.state+' '+(st?'пропуски '+(st.underrunEvents??st.fallbackFramesEvents??'н/д')+' '+Math.round((st.underrunDuration??st.fallbackFramesDuration??0)*1000)+' мс, макс. задержка '+Math.round(st.maximumLatency*1000)+' мс':'статистика недоступна'))
- }catch{traceUNB('Нет статистики '+p.id)}
- }
-}
-setInterval(()=>{if(!document.hidden)snapshot()},1000);
-addEventListener('keydown',e=>{if(e.key==='F8'&&!e.repeat){e.preventDefault();traceUNB('МЕТКА ТРЕСК');window.saveMark?.();snapshot();btn.style.background='#9a3618';setTimeout(()=>btn.style.background='#163929',800)}},true);
-btn.onclick=()=>{snapshot();panel.showModal();traceUNB('Открыт журнал')};
-panel.onkeydown=e=>e.stopPropagation();
-panel.querySelector('button').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([events.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='UNB-D5-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-panel.lastElementChild.onclick=()=>panel.close();
-const replay=document.createElement('button');replay.textContent='Повторить с места за 4 с до отметки';replay.hidden=true;
-replay.style.cssText='display:none;margin:10px auto;padding:10px;border:1px solid #718069;border-radius:8px;color:#183d29;background:#fff9ed';
-panel.append(replay);
-replay.onclick=()=>{panel.close();window.replayMark()};
-window.markReady=()=>{replay.hidden=false;replay.style.display='block'};
-traceUNB('Snow D5 '+innerWidth+'×'+innerHeight+' DPR '+devicePixelRatio);
-document.addEventListener('visibilitychange',()=>{last=base=n=0;traceUNB(document.visibilityState)});
-for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{
- if(type==='click'&&!e.target.closest('button'))return;
- const t=now(),label=type+' '+(e.target.closest('button')?.textContent.slice(0,32)||e.target.id||e.target.tagName);
- traceUNB(label+' ввод '+Math.round(t-e.timeStamp));
- if(type!=='pointerdown')requestAnimationFrame(()=>traceUNB(label+' до rAF '+Math.round(now()-t)))
-},true);
-addEventListener('error',e=>traceUNB('Ошибка '+e.message));
-addEventListener('unhandledrejection',e=>traceUNB('Ошибка '+e.reason));
-requestAnimationFrame(function tick(t){
- if(last){let gap=t-last;worst=Math.max(worst,gap);if(gap>50)traceUNB('Пауза кадров '+Math.round(gap))}
- last=t;if(!base)base=t;else n++;
- if(t-base>=1000){btn.textContent='LOG '+Math.round(n*1000/(t-base))+' fps';traceUNB(btn.textContent+' макс. интервал '+Math.round(worst));base=t;n=worst=0}
- requestAnimationFrame(tick)
-})
-})();
-
-</script>
+<body>
 <style>
 #winter-loader{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;margin:0;color:#fffbeb;background:radial-gradient(ellipse at 50% 42%,#234b3e,#08251e);text-align:center;outline:none}
 #winter-loader[open]{display:grid;place-items:center}
@@ -360,7 +318,7 @@ requestAnimationFrame(function tick(t){
     </div>
   </div>
   <section class="arena" aria-label="Игровое поле"><canvas class="snow field-snow" aria-hidden="true"></canvas><canvas id="board" width="720" height="960" tabindex="0" role="application" aria-label="Игровое поле. Коснись поля в нужном месте или веди и отпусти. С клавиатуры: стрелки влево и вправо, пробел — сбросить."></canvas><div id="gesture-help" class="gesture-help" aria-hidden="true" hidden><span id="gesture-title">Коснись поля в нужном месте</span><small>Для точного хода веди и отпусти</small></div><div id="toast" class="toast" role="status" aria-live="polite"></div></section>
-  <button id="goal" class="goal" aria-label="Посмотреть образы и вещи"><canvas id="goal-art" data-width="30" data-height="30" aria-hidden="true"></canvas><span id="goal-text">5 + 5 = образ</span><span class="goal-mark">+160</span><strong>Гардероб ›</strong></button>
+  <button id="goal" class="goal" aria-label="Гардероб — выбрать образ и посмотреть вещи"><canvas id="goal-art" data-width="30" data-height="30" aria-hidden="true"></canvas><span id="goal-text">5 + 5 = образ</span><span class="goal-mark">+160</span><strong><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.6 6a2.4 2.4 0 1 1 3.6 2.1Q12 8.7 12 10v1L2 17q-1 1 1 1h18q2 0 1-1L12 11"/></svg>Гардероб <span>›</span></strong></button>
   <footer><span id="status" role="status" aria-live="polite">Две одинаковые вещи дают следующую</span><span id="storage-note" hidden>Сохранение недоступно · прогресс останется только до закрытия страницы</span></footer>
 </main>
 <div id="overlay" class="overlay"><canvas class="snow"></canvas>
@@ -765,7 +723,7 @@ requestAnimationFrame(function tick(t){
   new ResizeObserver(resize).observe(canvas);
   function enableAudio(){
     if(!saved.feedback)return;
-    try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();observeSound(audio,'Эффекты',()=>saved.feedback?'вкл':'выкл');if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}
+    try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}
   }
   let chain=0,lastMerge=-Infinity,previousDanger=false;
   const impacts=new WeakMap();
@@ -773,7 +731,7 @@ requestAnimationFrame(function tick(t){
     if(!saved.feedback)return;
     if(navigator.vibrate&&!reduced.matches)try{navigator.vibrate(type==='look'?20:type==='merge'?10:type==='danger'?14:4);}catch{}
     if(type==='danger')return;
-    traceUNB("Эффект "+type);if(!audio||audio.state!=='running')return;
+    if(!audio||audio.state!=='running')return;
     const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
     const start=type==='look'?784:type==='merge'?[330,392,440,523,659,784,880][Math.min(6,Math.max(0,tier-2)+chain)]:125;
     osc.type='sine';osc.frequency.setValueAtTime(start,now);
@@ -795,7 +753,7 @@ requestAnimationFrame(function tick(t){
   }
   function doDrop(){
     if(!assetsReady||modal||background)return false;
-    enableAudio();const accepted=game.drop();traceUNB("Эффекты "+saved.feedback);traceUNB(accepted?'Ход принят':'Ход отклонён');
+    enableAudio();const accepted=game.drop();
     if(accepted){processEvents();sync();}else if(!game.spawnClear())toast('Здесь тесно — сдвинь прицел');
     return accepted;
   }
@@ -991,7 +949,7 @@ requestAnimationFrame(function tick(t){
   function startRun(id){
     if(!W.selectSet(saved,id))return;
     persist();cancelPointer();game=createGame({setId:id});effects=[];accumulator=0;lastFrame=0;auxKey='';
-    $('toast').classList.remove('show');toastUntil=0;closeModal(false);setAim(180);enableAudio();sync();paintAux(true);
+    $('toast').classList.remove('show');toastUntil=0;closeModal(false);setAim(180);enableAudio();sync();paintAux(true);window.unbTour();
   }
   function openWardrobe(id=game.state.setId){if(!assetsReady)return;pendingSet=id;openModal('wardrobe');}
   function cancelReset(){const previous=modalData.returnModal||'wardrobe';openModal(previous);}
@@ -1004,7 +962,7 @@ requestAnimationFrame(function tick(t){
   $('goal').addEventListener('click',()=>openWardrobe());
   $('restart').addEventListener('click',()=>{if(game.state.drops>0&&!game.state.over)openModal('restart');else startRun(game.state.setId);});
   $('dialog-primary').addEventListener('click',()=>{
-    if(modal==='start'&&touchScreen.matches)enterFullscreen();
+    
     if(modal==='reset')resetAllProgress();
     else if(modal==='wardrobe'&&pendingSet===game.state.setId&&!game.state.over)closeModal(false);
     else if(modal==='start'||modal==='wardrobe')startRun(pendingSet);
@@ -1066,7 +1024,7 @@ requestAnimationFrame(function tick(t){
       $('gesture-title').textContent=touchScreen.matches?'Коснись поля в нужном месте':'Кликни в нужном месте';
       $('feedback').setAttribute('aria-pressed',String(saved.feedback));
       document.querySelectorAll('.step').forEach(n=>{n.classList.toggle('active',Number(n.dataset.tier)<=s.highest);n.title=stageNames[Number(n.dataset.tier)];n.setAttribute('aria-label',n.dataset.tier+'. '+n.title+(Number(n.dataset.tier)<=s.highest?', достигнуто':''));});
-      $('goal-text').textContent=saved.completed[set.id]>0?'Образ собран · можно повторить':'5 + 5 = '+set.name;
+      $('goal-text').textContent=saved.completed[set.id]>0?'Образ собран':'5 + 5 = '+set.name;
     }
     let status='Две одинаковые вещи дают следующую';
     if(s.over)status='Попытка завершена';else if(s.dangerTicks)status='Выше линии · осталось '+Math.max(1,Math.ceil(RULES.dangerGrace-s.dangerTicks/120))+' с';
@@ -1482,7 +1440,7 @@ function next(){
  for(let i=4;i>0;i--){let k=Math.floor(Math.random()*(i+1));[queue[i],queue[k]]=[queue[k],queue[i]]}
  if(queue[0]===current)queue.push(queue.shift())
  }
- current=queue.shift();traceUNB('Авто '+list[current][0]);play()
+ current=queue.shift();play()
 }
 let worker,busy=-1,started,broken=false;
 function warm(){
@@ -1491,7 +1449,7 @@ function warm(){
  if(i===undefined){worker?.terminate();worker=null;return}
  busy=i;started=performance.now();
  function fail(){
- broken=true;worker?.terminate();worker=null;busy=-1;traceUNB('Worker недоступен, резервный синтез');play()
+ broken=true;worker?.terminate();worker=null;busy=-1;play()
  }
  try{
  if(!worker){
@@ -1501,7 +1459,7 @@ function warm(){
  worker.onmessage=({data})=>{
  const k=busy;busy=-1;
  const buf=ctx.createBuffer(1,data.length,24000);buf.copyToChannel(data,0);cache[k]=buf;
- traceUNB('Готово '+list[k][0]+' за '+Math.round(performance.now()-started));
+ 
  if(k===current)play();warm()
  };
  }
@@ -1509,25 +1467,22 @@ function warm(){
  }catch{fail()}
 }
 
-let mark;
-window.saveMark=()=>{if(source&&ctx.state==='running'){mark={track:source.track,pos:Math.max(0,ctx.currentTime-source.began-4)};window.markReady()}};
-window.replayMark=()=>{if(!mark)return;current=mark.track;queue=shuffle(list.map((_,k)=>k).filter(k=>k!==current));enabled=true;traceUNB('Повтор '+list[current][0]+' '+mark.pos.toFixed(2));play(mark.pos)};
-function play(seek){
+function play(){
  if(!enabled||document.hidden)return;
  ctx??=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
- observeSound(ctx,"Музыка",()=>source?list[source.track][0]+" "+(ctx.currentTime-source.began).toFixed(2)+" с":"подготовка");ctx.onstatechange=()=>{traceUNB('Audio '+ctx.state);display()};
+ ctx.onstatechange=()=>{display()};
  if(ctx.state!=='running')ctx.resume().catch(()=>{});
  if(!broken&&!cache[current]){warm();display();return}
- if(seek===undefined&&source?.track===current){warm();return}
+ if(source?.track===current){warm();return}
  if(source){const t=ctx.currentTime;source.onended=null;if(source.fade.cancelAndHoldAtTime)source.fade.cancelAndHoldAtTime(t);else{const level=source.fade.value;source.fade.cancelScheduledValues(t);source.fade.setValueAtTime(level,t)}source.fade.setTargetAtTime(0,t,.018);source.stop(t+.1);source=null}
  const [,tempo,meter,notes,seq]=list[current];
  const buffer=cache[current]??=(current?render(tempo,meter,notes.split(' '),seq):compose());
  const node=source=ctx.createBufferSource(),gain=ctx.createGain(),t=ctx.currentTime;
- const offset=Math.min(seek||0,buffer.duration-.5);node.buffer=buffer;node.connect(gain);gain.connect(ctx.destination);
+ node.buffer=buffer;node.connect(gain);gain.connect(ctx.destination);
  node.fade=gain.gain;node.fade.setValueAtTime(0,t);node.fade.linearRampToValueAtTime(1,t+.12);
- node.fade.setValueAtTime(1,t+buffer.duration-offset-.22);node.fade.linearRampToValueAtTime(0,t+buffer.duration-offset);
+ node.fade.setValueAtTime(1,t+buffer.duration-.22);node.fade.linearRampToValueAtTime(0,t+buffer.duration);
  node.onended=()=>{if(source===node){source=null;if(current===node.track)next();else play()}};
- node.began=t-offset;node.track=current;node.start(t,offset);traceUNB('Старт '+list[current][0]+' '+ctx.state);display();warm()
+ node.track=current;node.start(t);display();warm()
 }
 function enable(value){
  enabled=value;try{localStorage.setItem(key,value?'on':'off')}catch{}
@@ -1537,7 +1492,7 @@ box.querySelector('footer button').onclick=()=>enable(!enabled);
 list.forEach(([name],i)=>{
  const b=document.createElement('button');b.textContent=name;
  b.onclick=()=>{
- traceUNB('Выбор '+name+(cache[i]?' из памяти':' подготовка'));
+ 
  current=i;queue=shuffle(list.map((_,k)=>k).filter(k=>k!==i));
  
  enable(true)
@@ -1564,5 +1519,48 @@ play();
    document.querySelector('.sheet').focus({preventScroll:true});
  }finally{loader.remove()}
 })();
+</script><script>;(()=>{
+const key='unb.shop.tour.1',tour=document.createElement('dialog');
+tour.id='tour';tour.setAttribute('aria-labelledby','tour-title');tour.setAttribute('aria-describedby','tour-copy');
+tour.innerHTML='<i></i><article><small></small><h2 id="tour-title"></h2><p id="tour-copy"></p><nav><button>Пропустить</button><button id="expand">На весь экран</button><button>Дальше</button></nav></article>';
+document.body.append(tour);
+const q=k=>tour.querySelector(k),[skip,expand,next]=tour.querySelectorAll('button'),card=q('article'),ring=q('i');
+let steps=[],idx=0,seen=false;
+function layout(){
+ if(!tour.open)return;
+ const r=steps[idx][0].getBoundingClientRect(),w=tour.clientWidth,h=tour.clientHeight;
+ const top=r.top>h/2;
+ Object.assign(ring.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'});
+ card.style.maxHeight=Math.max(100,top?r.top-28:h-r.bottom-28)+'px';
+ card.style.left=Math.max(12,Math.min(w-card.offsetWidth-12,r.left+r.width/2-card.offsetWidth/2))+'px';
+ card.style.top=(top?r.top-card.offsetHeight-16:r.bottom+16)+'px'
+}
+function draw(){
+ const [target,title,copy]=steps[idx];
+ q('small').textContent='КНОПКИ ИГРЫ　'+(idx+1)+' / '+steps.length;
+ q('h2').textContent=title;q('p').textContent=copy;
+ expand.hidden=target.id!=='fullscreen'||!!document.fullscreenElement;
+ skip.hidden=idx===steps.length-1;
+ next.textContent=skip.hidden?'Понятно':'Дальше';layout();next.focus({preventScroll:true})
+}
+function finish(){tour.close();seen=true;try{localStorage.setItem(key,'1')}catch{}}
+skip.onclick=finish;next.onclick=()=>{if(idx+1===steps.length)finish();else{idx++;draw()}};
+expand.onclick=()=>{document.querySelector('#fullscreen').click();next.click()};
+tour.onkeydown=e=>e.stopPropagation();tour.oncancel=e=>{e.preventDefault();finish()};
+window.unbTour=()=>{
+ if(seen||tour.open)return;try{if(localStorage.getItem(key))return}catch{}
+ steps=[
+ ['#fullscreen','На весь экран','Разверни игру, чтобы видеть больше поля. Нажми эту кнопку ещё раз, чтобы вернуться.'],
+ ['.tools .music-switch','Музыка','Здесь можно выбрать одну из пяти мелодий или выключить музыку.'],
+ ['#feedback','Звуки и вибрация','Включай звуки ходов и слияний отдельно от музыки. Если телефон поддерживает вибрацию, ты почувствуешь и её.'],
+ ['#restart','Начать заново','Начни партию с нуля. Собранные образы и личный рекорд сохранятся.'],
+ ['#goal','Гардероб','Здесь можно сменить образ и посмотреть вещи на сайте. При смене образа начнётся новая партия.']
+ ].map(([k,...rest])=>[document.querySelector(k),...rest]).filter(([el])=>el&&!(el.id==='fullscreen'&&document.fullscreenElement)&&!el.hidden&&el.getClientRects().length);
+ idx=0;tour.showModal();draw()
+};
+window.addEventListener('resize',layout);document.addEventListener('fullscreenchange',()=>requestAnimationFrame(layout));
+new ResizeObserver(layout).observe(document.querySelector('#game'));
+})();
+
 </script></body>
 </html>
