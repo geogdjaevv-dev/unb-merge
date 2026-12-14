@@ -948,7 +948,7 @@ body:has(#tour[open]) #gesture-help{visibility:hidden}
   function startRun(id){
     if(!W.selectSet(saved,id))return;
     persist();cancelPointer();game=createGame({setId:id});effects=[];accumulator=0;lastFrame=0;auxKey='';
-    $('toast').classList.remove('show');toastUntil=0;closeModal(false);setAim(180);enableAudio();sync();paintAux(true);window.unbTour();
+    $('toast').classList.remove('show');toastUntil=0;closeModal(false);setAim(180);enableAudio();sync();paintAux(true);
   }
   function openWardrobe(id=game.state.setId){if(!assetsReady)return;pendingSet=id;openModal('wardrobe');}
   function cancelReset(){const previous=modalData.returnModal||'wardrobe';openModal(previous);}
@@ -964,7 +964,7 @@ body:has(#tour[open]) #gesture-help{visibility:hidden}
     
     if(modal==='reset')resetAllProgress();
     else if(modal==='wardrobe'&&pendingSet===game.state.setId&&!game.state.over)closeModal(false);
-    else if(modal==='start'||modal==='wardrobe')startRun(pendingSet);
+    else if(modal==='start'||modal==='wardrobe'){const entering=modal==='start';startRun(pendingSet);if(entering&&!modal)window.unbTour();}
     else if(modal==='restart'||modal==='over')startRun(game.state.setId);
     else if(modal==='error')location.reload();
     else if(modal!=='loading')closeModal(false);
