@@ -254,14 +254,14 @@ canvas.landscape-snow{contain:strict;isolation:isolate;transform:translateZ(0)}#
 #debugbar #heard{background:#893820}
 #overlay:not([hidden])~#debugbar{display:none}
 body:has(#overlay:not([hidden])) #debugbar{display:none}
-</style>
+.arena{isolation:isolate}.arena canvas.field-snow{z-index:-1;pointer-events:none;mask-image:linear-gradient(#0009,#000 50%,#000b)}.field-snow[hidden]{display:none!important}</style>
 </head>
 <body><script>(()=>{
 const now=()=>performance.now(),events=[];let last=0,worst=0,n=0,base=0;
 const btn=document.createElement('button'),panel=document.createElement('dialog');
 btn.id='diag';btn.style.cssText='position:fixed;bottom:2px;right:2px;z-index:9000;background:#163929;color:white;font:12px monospace;border:0;border-radius:6px;padding:5px';btn.textContent='LOG';
 panel.style.cssText='width:min(90vw,540px);padding:16px;background:#fff9ed;color:#173427;border:0;border-radius:14px';
-panel.innerHTML='<b>Диагностика · UNB Snow D4m</b><p>Нажимай «Слышу треск» во время игры. Время в секундах, задержки в мс.</p><pre id="diaglog" style="font:12px monospace;white-space:pre-wrap;max-height:48vh;overflow:auto;text-align:left"></pre><button>Сохранить лог</button> <button>Закрыть</button>';
+panel.innerHTML='<b>Диагностика · UNB Snow D5</b><p>Нажимай «Слышу треск» во время игры. Время в секундах, задержки в мс.</p><pre id="diaglog" style="font:12px monospace;white-space:pre-wrap;max-height:48vh;overflow:auto;text-align:left"></pre><button>Сохранить лог</button> <button>Закрыть</button>';
 const bar=document.createElement('div'),heard=document.createElement('button');bar.id='debugbar';heard.id='heard';heard.textContent='Слышу треск';btn.style.cssText='';bar.append(heard,btn);document.body.append(bar,panel);
 let resetMark;heard.onclick=()=>{traceUNB('МЕТКА ТРЕСК');window.saveMark?.();snapshot();heard.textContent='✓ Отмечено';clearTimeout(resetMark);resetMark=setTimeout(()=>heard.textContent='Слышу треск',900)};
 const log=document.querySelector('#diaglog');
@@ -287,14 +287,14 @@ setInterval(()=>{if(!document.hidden)snapshot()},1000);
 addEventListener('keydown',e=>{if(e.key==='F8'&&!e.repeat){e.preventDefault();traceUNB('МЕТКА ТРЕСК');window.saveMark?.();snapshot();btn.style.background='#9a3618';setTimeout(()=>btn.style.background='#163929',800)}},true);
 btn.onclick=()=>{snapshot();panel.showModal();traceUNB('Открыт журнал')};
 panel.onkeydown=e=>e.stopPropagation();
-panel.querySelector('button').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([events.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='UNB-D4m-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+panel.querySelector('button').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([events.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='UNB-D5-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 panel.lastElementChild.onclick=()=>panel.close();
 const replay=document.createElement('button');replay.textContent='Повторить с места за 4 с до отметки';replay.hidden=true;
 replay.style.cssText='display:none;margin:10px auto;padding:10px;border:1px solid #718069;border-radius:8px;color:#183d29;background:#fff9ed';
 panel.append(replay);
 replay.onclick=()=>{panel.close();window.replayMark()};
 window.markReady=()=>{replay.hidden=false;replay.style.display='block'};
-traceUNB('Snow D4m '+innerWidth+'×'+innerHeight+' DPR '+devicePixelRatio);
+traceUNB('Snow D5 '+innerWidth+'×'+innerHeight+' DPR '+devicePixelRatio);
 document.addEventListener('visibilitychange',()=>{last=base=n=0;traceUNB(document.visibilityState)});
 for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{
  if(type==='click'&&!e.target.closest('button'))return;
@@ -359,7 +359,7 @@ requestAnimationFrame(function tick(t){
       <span class="step" data-tier="5"><canvas data-stage="5" data-width="40" data-height="40" aria-hidden="true"></canvas><small>5</small></span>
     </div>
   </div>
-  <section class="arena" aria-label="Игровое поле"><canvas id="board" width="720" height="960" tabindex="0" role="application" aria-label="Игровое поле. Коснись поля в нужном месте или веди и отпусти. С клавиатуры: стрелки влево и вправо, пробел — сбросить."></canvas><div id="gesture-help" class="gesture-help" aria-hidden="true" hidden><span id="gesture-title">Коснись поля в нужном месте</span><small>Для точного хода веди и отпусти</small></div><div id="toast" class="toast" role="status" aria-live="polite"></div></section>
+  <section class="arena" aria-label="Игровое поле"><canvas class="snow field-snow" aria-hidden="true"></canvas><canvas id="board" width="720" height="960" tabindex="0" role="application" aria-label="Игровое поле. Коснись поля в нужном месте или веди и отпусти. С клавиатуры: стрелки влево и вправо, пробел — сбросить."></canvas><div id="gesture-help" class="gesture-help" aria-hidden="true" hidden><span id="gesture-title">Коснись поля в нужном месте</span><small>Для точного хода веди и отпусти</small></div><div id="toast" class="toast" role="status" aria-live="polite"></div></section>
   <button id="goal" class="goal" aria-label="Посмотреть образы и вещи"><canvas id="goal-art" data-width="30" data-height="30" aria-hidden="true"></canvas><span id="goal-text">5 + 5 = образ</span><span class="goal-mark">+160</span><strong>Гардероб ›</strong></button>
   <footer><span id="status" role="status" aria-live="polite">Две одинаковые вещи дают следующую</span><span id="storage-note" hidden>Сохранение недоступно · прогресс останется только до закрытия страницы</span></footer>
 </main>
@@ -1160,7 +1160,7 @@ fitTV();addEventListener('resize',fitTV);
  const field=document.querySelector('.arena').getBoundingClientRect();
  const game=document.getElementById('game').getBoundingClientRect();
  const narrow=game.left<12;
- for(const node of sides){
+ document.querySelector('.field-snow').hidden=!panel.hidden;for(const node of sides){
  node.hidden=!panel.hidden;
  node.style.width=Math.floor(narrow?field.left:game.left)+'px';
  node.style.top=narrow?Math.ceil(field.top)+'px':'0px';
@@ -1280,7 +1280,7 @@ fitTV();addEventListener('resize',fitTV);
     const dt = last ? Math.min((now-last)/1000,.065) : 0;
     last = now; time += dt;
     for (const s of active) {
-      if(!s.side){paint(s,dt);continue}
+      if(!s.side&&!s.field){paint(s,dt);continue}
       if(dt && now-s.drawn<31)continue;
       paint(s,dt?Math.min(.08,(now-s.drawn)/1000):0);s.drawn=now;
     }
@@ -1313,14 +1313,19 @@ fitTV();addEventListener('resize',fitTV);
       const s = fields.get(e.target);
       if (!s) continue;
       const {width:w,height:h} = e.contentRect;
-      const dpr = s.node.classList.contains("landscape-snow") ? Math.min(devicePixelRatio || 1,1,1080/h) : Math.min(devicePixelRatio || 1,2);
+      s.field=s.node.classList.contains('field-snow');const dpr = s.field?Math.min(devicePixelRatio||1,1.5,900/h):s.node.classList.contains('landscape-snow') ? Math.min(devicePixelRatio || 1,1,1080/h) : Math.min(devicePixelRatio || 1,2);
       s.side=s.node.classList.contains('landscape-snow');s.drawn=0;
       s.w = w; s.h = h;
       s.node.width = Math.round(w*dpr); s.node.height = Math.round(h*dpr);
       s.ctx.setTransform(dpr,0,0,dpr,0,0);
-      s.flakes = Array.from({length:Math.min(190,Math.ceil(w*h/1780))},()=> {
+      s.flakes = Array.from({length:s.field?Math.min(90,Math.ceil(w*h/2100)):Math.min(190,Math.ceil(w*h/1780))},()=> {
         const f=flake(w,h);
-        if(s.side){
+        if(s.field){
+          const n=Math.random(),z=n<.45?0:n<.88?1:2;
+          f.r=[1.9,3.6,6.1][z]*rand(.8,1.16);
+          f.speed=[12,21,32][z]*rand(.86,1.14);
+          f.alpha=[.75,.94,.68][z]*rand(.82,1);f.flash=false;
+        }else if(s.side){
           const d=Math.random(),z=d<.48?0:d<.87?1:2;
           f.r=[2.5,5.2,10.5][z]*rand(.75,1.22)*Math.min(1.7,Math.max(.82,h/980));
           f.alpha=[.78,.98,.79][z]*rand(.78,1);
