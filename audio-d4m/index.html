@@ -257,10 +257,9 @@ canvas.landscape-snow{contain:strict;isolation:isolate;transform:translateZ(0)}
 #tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;background:transparent;color:#163627;box-sizing:border-box;font:15px/1.4 Arial,sans-serif}
 #tour::backdrop{background:transparent}
 #tour i{position:absolute;border-radius:14px;box-shadow:0 0 0 2px #f7d798,0 0 0 5000px #0e201bc2}
-#tour article{position:absolute;width:min(342px,calc(100% - 24px));padding:18px;border:1px solid #ead3aa;border-radius:19px;background:#fff9ee;box-sizing:border-box;box-shadow:0 14px 40px #0c180f35;text-align:left;overflow:auto}
-#tour small{color:#905432;font:bold 11px Arial;letter-spacing:1.2px}
-#tour h2{font:bold 23px/1.14 Arial;margin:7px 0}
-#tour p{margin:0 0 16px;color:#425344;font:15px/1.4 Arial}
+#tour article{position:absolute;width:min(342px,calc(100% - 24px));padding:15px;border:1px solid #ead3aa;border-radius:19px;background:#fff9ee;box-sizing:border-box;box-shadow:0 14px 40px #0c180f35;text-align:left;overflow:auto}
+#tour h2{font:600 17px/1.3 Arial;margin:1px 0 14px;text-align:center;text-wrap:balance}
+@media(max-width:350px){#tour nav button{font-size:13px}}
 #tour nav{display:flex;gap:6px;align-items:center}
 #tour button{border:0;border-radius:11px;padding:0 10px;min-height:43px;background:#173e2c;color:white;font:600 14px Arial;flex:1}
 #tour button:first-child{color:#4d5547;background:transparent;flex:none;padding:0 5px}
@@ -1520,9 +1519,9 @@ play();
  }finally{loader.remove()}
 })();
 </script><script>;(()=>{
-const key='unb.shop.tour.1',tour=document.createElement('dialog');
-tour.id='tour';tour.setAttribute('aria-labelledby','tour-title');tour.setAttribute('aria-describedby','tour-copy');
-tour.innerHTML='<i></i><article><small></small><h2 id="tour-title"></h2><p id="tour-copy"></p><nav><button>Пропустить</button><button id="expand">На весь экран</button><button>Дальше</button></nav></article>';
+const key='unb.shop.tour.2',tour=document.createElement('dialog');
+tour.id='tour';tour.setAttribute('aria-labelledby','tour-title');
+tour.innerHTML='<i></i><article><h2 id="tour-title"></h2><nav><button>Пропустить обучение</button><button id="expand">Развернуть</button><button>Дальше</button></nav></article>';
 document.body.append(tour);
 const q=k=>tour.querySelector(k),[skip,expand,next]=tour.querySelectorAll('button'),card=q('article'),ring=q('i');
 let steps=[],idx=0,seen=false;
@@ -1536,12 +1535,11 @@ function layout(){
  card.style.top=(top?r.top-card.offsetHeight-16:r.bottom+16)+'px'
 }
 function draw(){
- const [target,title,copy]=steps[idx];
- q('small').textContent='КНОПКИ ИГРЫ　'+(idx+1)+' / '+steps.length;
- q('h2').textContent=title;q('p').textContent=copy;
+ const [target,title]=steps[idx];
+ q('h2').textContent=title;
  expand.hidden=target.id!=='fullscreen'||!!document.fullscreenElement;
  skip.hidden=idx===steps.length-1;
- next.textContent=skip.hidden?'Понятно':'Дальше';layout();next.focus({preventScroll:true})
+ next.textContent=skip.hidden?'Играть':'Дальше';layout();next.focus({preventScroll:true})
 }
 function finish(){tour.close();seen=true;try{localStorage.setItem(key,'1')}catch{}}
 skip.onclick=finish;next.onclick=()=>{if(idx+1===steps.length)finish();else{idx++;draw()}};
@@ -1550,11 +1548,11 @@ tour.onkeydown=e=>e.stopPropagation();tour.oncancel=e=>{e.preventDefault();finis
 window.unbTour=()=>{
  if(seen||tour.open)return;try{if(localStorage.getItem(key))return}catch{}
  steps=[
- ['#fullscreen','На весь экран','Разверни игру, чтобы видеть больше поля. Нажми эту кнопку ещё раз, чтобы вернуться.'],
- ['.tools .music-switch','Музыка','Здесь можно выбрать одну из пяти мелодий или выключить музыку.'],
- ['#feedback','Звуки и вибрация','Включай звуки ходов и слияний отдельно от музыки. Если телефон поддерживает вибрацию, ты почувствуешь и её.'],
- ['#restart','Начать заново','Начни партию с нуля. Собранные образы и личный рекорд сохранятся.'],
- ['#goal','Гардероб','Здесь можно сменить образ и посмотреть вещи на сайте. При смене образа начнётся новая партия.']
+ ['#fullscreen','Развернуть игру на весь экран'],
+ ['.tools .music-switch','Выбери любимую новогоднюю мелодию или выключи музыку.'],
+ ['#feedback','Включай и выключай звуки игры и вибрацию.'],
+ ['#restart','Начни игру заново. Собранные образы сохранятся.'],
+ ['#goal','Выбирай образы и знакомься с вещами из коллекции.']
  ].map(([k,...rest])=>[document.querySelector(k),...rest]).filter(([el])=>el&&!(el.id==='fullscreen'&&document.fullscreenElement)&&!el.hidden&&el.getClientRects().length);
  idx=0;tour.showModal();draw()
 };
